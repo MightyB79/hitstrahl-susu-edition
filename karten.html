@@ -54,7 +54,7 @@ fetch("songs.json?t=" + Date.now()).then(r => r.json()).then(songs => {
     const cells = [];
     for (let r = 0; r < Math.ceil(b.length / 3); r++) for (let c = 2; c >= 0; c--) {
       const s = b[r * 3 + c];
-      cells.push(s ? `<div class="c back" style="background:${color(s)}"><div class="t">${esc(s.artist)}</div><div class="y">${esc(s.year)}</div><div class="t">„${esc(s.title)}“</div></div>` : `<div class="c empty"></div>`);
+      cells.push(s ? `<div class="c back" style="background:${COLORS[(p + r * 3 + c) % COLORS.length]}"><div class="t">${esc(s.artist)}</div><div class="y">${esc(s.year)}</div><div class="t">„${esc(s.title)}“</div></div>` : `<div class="c empty"></div>`);
     }
     html += `<section class="sheet">${cells.join("")}</section>`;
   }

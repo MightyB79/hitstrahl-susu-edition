@@ -1,6 +1,6 @@
 {
 let SONGS = [];
-const COLORS = ["#ff4f86","#7b3fe4","#0f9d8a","#e0662b","#2c6fd6","#c2338f","#3f8f2f"];
+const COLORS = ["#ff3d8b","#8a4dff","#12a594","#f26b1d","#c2338f","#3b6fff","#43a047"];
 const $ = s => document.getElementById(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const color = s => COLORS[[...s.id].reduce((a,c)=>a+c.charCodeAt(0),0) % COLORS.length];

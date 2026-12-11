@@ -48,7 +48,7 @@ function render(){
     <label class="wide">YouTube-Ersatz (optional)<input data-k="yt1" value="${esc(ytUrl(s.yt?.[1]))}"></label>
     <div class="ops"><button data-op="testyt">▶ Joker</button></div>
     <label>Start (Sek.)<input data-k="start" inputmode="numeric" value="${esc(s.start||"")}"></label>
-    <label>Karten-Code<input value="${esc(s.id)}" disabled title="Steht im QR-Code und bleibt fest"></label>
+    <label>Karten-Code<input value="${esc(s.id)}" disabled title="Zufälliger Code im QR-Code, verrät nichts über den Song und bleibt fest"></label>
     <div class="prev" hidden></div>
   </div>`).join("") || `<p class="hint">Noch keine Songs.</p>`;
 }
@@ -100,7 +100,8 @@ $("save").addEventListener("click", async ()=>{
   const bad = songs.findIndex(s=>!s.title.trim()||!s.artist.trim()||!(s.year>1900&&s.year<2100)||!(s.am||s.yt?.length));
   if (bad>=0){ status(`Song ${bad+1}: Titel, Interpret, Jahr und einen Apple- oder YouTube-Link ausfüllen.`,"bad"); return; }
   const used = new Set(songs.map(s=>s.id).filter(Boolean));
-  for (const s of songs) if (!s.id){ let base = slug(s.artist+"-"+s.title)||"song", id=base, n=2; while(used.has(id)) id=base+"-"+(n++); s.id=id; used.add(id); }
+  const code = () => { const A="abcdefghjkmnpqrstuvwxyz23456789", r=crypto.getRandomValues(new Uint8Array(6)); return [...r].map(x=>A[x%A.length]).join(""); };
+  for (const s of songs) if (!s.id){ let id; do id=code(); while(used.has(id)); s.id=id; used.add(id); }
   const clean = songs.map(s=>{ const o={ id:s.id, title:s.title.trim(), artist:s.artist.trim(), year:s.year }; if (s.am) o.am=s.am; o.yt=s.yt||[]; if (s.start) o.start=s.start; return o; });
   const body = "[\n" + clean.map(o=>"  "+JSON.stringify(o)).join(",\n") + "\n]\n";
   status("Speichere …");

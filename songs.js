@@ -1,4 +1,4 @@
-/* Susus Plattenjahre – Songliste
+/* Hitstrahl – Susu Edition – Songliste
    Neue Songs einfach als weitere Zeile ergänzen:
    id    = kurzer Name ohne Leerzeichen (steht auch im QR-Code)
    yt    = YouTube-Video-IDs (der Teil nach "watch?v="); weitere IDs dienen als Ersatz,

@@ -1,0 +1,144 @@
+{
+const REPO = "MightyB79/hitstrahl-susu-edition", FILE = "songs.json", API = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
+const $ = s => document.getElementById(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k){try{return localStorage.getItem(k)||""}catch{return ""}}, set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}} };
+let songs = [], sha = null, dirty = false;
+
+const ytId = s => { s = (s||"").trim(); if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : null; };
+const amId = s => { s = String(s||"").trim(); if (/^\d{5,}$/.test(s)) return +s;
+  const m = s.match(/[?&]i=(\d+)/) || s.match(/\/song\/(?:[^/]+\/)?(\d+)/); return m ? +m[1] : null; };
+const amUrl = id => id ? `https://music.apple.com/de/song/${id}` : "";
+const jsonp = url => new Promise((res, rej) => {
+  const cb = "cb" + Math.random().toString(36).slice(2), sc = document.createElement("script");
+  const t = setTimeout(() => { delete window[cb]; sc.remove(); rej(new Error("timeout")); }, 8000);
+  window[cb] = d => { clearTimeout(t); delete window[cb]; sc.remove(); res(d); };
+  sc.onerror = () => { clearTimeout(t); rej(new Error("net")); };
+  sc.src = url + "&callback=" + cb; document.head.appendChild(sc);
+});
+const ytUrl = id => id ? `https://youtu.be/${id}` : "";
+const slug = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+const b64 = str => { const b = new TextEncoder().encode(str); let s=""; b.forEach(x=>s+=String.fromCharCode(x)); return btoa(s); };
+const unb64 = str => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\n/g,"")), c=>c.charCodeAt(0)));
+const status = (t, cls="") => { $("st").className = "st "+cls; $("st").textContent = t; };
+const hdr = () => { const t = store.get("gh-token"); return t ? { Authorization: "Bearer "+t, Accept: "application/vnd.github+json" } : { Accept: "application/vnd.github+json" }; };
+
+async function load(){
+  status("Lade Songs …");
+  try {
+    const r = await fetch(API + "?t=" + Date.now(), { headers: hdr(), cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json(); sha = j.sha; songs = JSON.parse(unb64(j.content));
+  } catch (e) {
+    const r = await fetch("songs.json?t=" + Date.now()); songs = await r.json(); sha = null;
+  }
+  render(); status("");
+}
+
+function render(){
+  $("songs").innerHTML = songs.map((s,i)=>`
+  <div class="song" data-i="${i}">
+    <label>Titel<input data-k="title" value="${esc(s.title)}"></label>
+    <label>Interpret<input data-k="artist" value="${esc(s.artist)}"></label>
+    <label>Jahr<input data-k="year" inputmode="numeric" value="${esc(s.year)}"></label>
+    <label class="wide">Apple-Music-Link (Hörprobe)<input data-k="am" value="${esc(amUrl(s.am))}" placeholder="https://music.apple.com/…"></label>
+    <div class="ops"><button data-op="test">▶ Hörprobe</button><button data-op="del" aria-label="Song löschen">Löschen</button></div>
+    <label class="wide">YouTube-Link (Joker)<input data-k="yt0" value="${esc(ytUrl(s.yt?.[0]))}" placeholder="https://www.youtube.com/watch?v=…"></label>
+    <label class="wide">YouTube-Ersatz (optional)<input data-k="yt1" value="${esc(ytUrl(s.yt?.[1]))}"></label>
+    <div class="ops"><button data-op="testyt">▶ Joker</button></div>
+    <label>Start (Sek.)<input data-k="start" inputmode="numeric" value="${esc(s.start||"")}"></label>
+    <label>Karten-Code<input value="${esc(s.id)}" disabled title="Steht im QR-Code und bleibt fest"></label>
+    <div class="prev" hidden></div>
+  </div>`).join("") || `<p class="hint">Noch keine Songs.</p>`;
+}
+
+$("songs").addEventListener("input", e=>{
+  const row = e.target.closest(".song"), k = e.target.dataset.k; if (!row || !k) return;
+  const s = songs[+row.dataset.i], v = e.target.value; dirty = true;
+  if (k==="title"||k==="artist") s[k]=v;
+  if (k==="year") s.year = parseInt(v,10)||"";
+  if (k==="am"){ const id = amId(v); e.target.classList.toggle("bad-in", !!v.trim() && !id); s.am = id || undefined; }
+  if (k==="start") s.start = parseInt(v,10)||0;
+  if (k==="yt0"||k==="yt1"){
+    const id = ytId(v), n = k==="yt0"?0:1; s.yt = s.yt||[];
+    e.target.classList.toggle("bad-in", !!v.trim() && !id);
+    if (id) s.yt[n]=id; else if (!v.trim()) s.yt.splice(n, n===0?1:1);
+    s.yt = s.yt.filter(Boolean);
+  }
+  status("Ungespeicherte Änderungen");
+});
+$("songs").addEventListener("click", e=>{
+  const b = e.target.closest("[data-op]"); if (!b) return;
+  const row = b.closest(".song"), i = +row.dataset.i, s = songs[i];
+  if (b.dataset.op==="del"){
+    if (b.dataset.sure){ songs.splice(i,1); dirty=true; render(); status("Ungespeicherte Änderungen"); }
+    else { b.dataset.sure="1"; b.textContent="Wirklich löschen?"; }
+  }
+  if (b.dataset.op==="test"){
+    if (!s.am){ status("Bitte erst einen Apple-Music-Link eintragen.","bad"); return; }
+    if (!au.paused && au.dataset.id==String(s.am)){ au.pause(); return; }
+    jsonp(`https://itunes.apple.com/lookup?id=${s.am}&country=de`).then(d=>{
+      const r = d.results?.[0]; if (!r?.previewUrl){ status("Zu diesem Apple-Link gibt es keine Hörprobe.","bad"); return; }
+      au.src = r.previewUrl; au.dataset.id = s.am; au.play(); status(`Hörprobe: ${r.artistName} – ${r.trackName}`);
+    }).catch(()=>status("Apple Music ist gerade nicht erreichbar.","bad"));
+  }
+  if (b.dataset.op==="testyt"){
+    const p = row.querySelector(".prev");
+    if (!p.hidden){ p.hidden=true; p.innerHTML=""; return; }
+    p.hidden=false;
+    p.innerHTML = s.yt?.[0] ? `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(s.yt[0])}?autoplay=1&start=${s.start||0}" allow="autoplay; encrypted-media" allowfullscreen></iframe>` : `<span class="bad">Bitte erst einen YouTube-Link eintragen.</span>`;
+  }
+});
+$("add").addEventListener("click", ()=>{
+  songs.push({ id:"", title:"", artist:"", year:"", yt:[] }); render(); dirty=true;
+  const rows = document.querySelectorAll(".song"); rows[rows.length-1].querySelector("input").focus();
+});
+
+$("save").addEventListener("click", async ()=>{
+  if (!store.get("gh-token")) { status("Bitte zuerst oben den GitHub-Schlüssel eintragen.","bad"); return; }
+  const bad = songs.findIndex(s=>!s.title.trim()||!s.artist.trim()||!(s.year>1900&&s.year<2100)||!(s.am||s.yt?.length));
+  if (bad>=0){ status(`Song ${bad+1}: Titel, Interpret, Jahr und einen Apple- oder YouTube-Link ausfüllen.`,"bad"); return; }
+  const used = new Set(songs.map(s=>s.id).filter(Boolean));
+  for (const s of songs) if (!s.id){ let base = slug(s.artist+"-"+s.title)||"song", id=base, n=2; while(used.has(id)) id=base+"-"+(n++); s.id=id; used.add(id); }
+  const clean = songs.map(s=>{ const o={ id:s.id, title:s.title.trim(), artist:s.artist.trim(), year:s.year }; if (s.am) o.am=s.am; o.yt=s.yt||[]; if (s.start) o.start=s.start; return o; });
+  const body = "[\n" + clean.map(o=>"  "+JSON.stringify(o)).join(",\n") + "\n]\n";
+  status("Speichere …");
+  try {
+    const r = await fetch(API, { method:"PUT", headers:{...hdr(),"Content-Type":"application/json"},
+      body: JSON.stringify({ message:"Songliste aktualisiert", content:b64(body), ...(sha?{sha}:{}) }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(r.status===401?"Der Schlüssel ist ungültig oder abgelaufen.":r.status===409?"Die Liste wurde inzwischen woanders geändert. Bitte Seite neu laden.":r.status===403||r.status===404?"Der Schlüssel hat keine Schreibrechte für das Repo.":(j.message||r.status));
+    sha = j.content.sha; songs = clean; dirty=false; render();
+    status("Gespeichert. In etwa einer Minute ist es im Spiel.","ok");
+  } catch(e){ status("Nicht gespeichert: "+e.message,"bad"); }
+});
+
+const au = new Audio();
+let hits = [];
+async function find(){
+  const q = $("q").value.trim(); if (!q) return;
+  $("hits").innerHTML = `<p class="hint">Suche …</p>`;
+  try {
+    const d = await jsonp(`https://itunes.apple.com/search?country=de&entity=song&limit=8&term=${encodeURIComponent(q)}`);
+    hits = d.results || [];
+    $("hits").innerHTML = hits.map((r,i)=>`<div class="hit"><img alt="" src="${esc(r.artworkUrl60)}"><div><b>${esc(r.trackName)}</b> – ${esc(r.artistName)}<br><small>${esc(r.collectionName)} · ${esc((r.releaseDate||"").slice(0,4))}</small></div><button data-h="${i}" data-hp="1" aria-label="Hörprobe">▶</button><button class="main" data-h="${i}">Übernehmen</button></div>`).join("") || `<p class="hint">Nichts gefunden.</p>`;
+  } catch { $("hits").innerHTML = `<p class="hint">Apple Music ist gerade nicht erreichbar.</p>`; }
+}
+$("find").addEventListener("click", find);
+$("q").addEventListener("keydown", e=>{ if (e.key==="Enter") find(); });
+$("hits").addEventListener("click", e=>{
+  const b = e.target.closest("[data-h]"); if (!b) return; const r = hits[+b.dataset.h];
+  if (b.dataset.hp){ if (au.dataset.id==String(r.trackId) && !au.paused) au.pause(); else { au.src=r.previewUrl; au.dataset.id=r.trackId; au.play(); } return; }
+  songs.push({ id:"", title:r.trackName.replace(/\s*[-(\[]\s*(\d{4} )?Remaster(ed)?.*$/i,"").trim(), artist:r.artistName, year:parseInt((r.releaseDate||"").slice(0,4),10)||"", am:r.trackId, yt:[] });
+  dirty = true; au.pause(); $("hits").innerHTML=""; $("q").value=""; render();
+  status("Übernommen. Bitte das Jahr prüfen (bei Best-of- oder Remaster-Alben stimmt es oft nicht) und speichern.");
+  document.querySelector(".song:last-child")?.scrollIntoView({behavior:"smooth",block:"center"});
+});
+
+$("tok").value = store.get("gh-token") ? "••••••••" : "";
+$("saveTok").addEventListener("click", ()=>{ const v=$("tok").value.trim(); if (v && !v.startsWith("•")) { store.set("gh-token", v); $("tok").value="••••••••"; status("Schlüssel gemerkt.","ok"); load(); } });
+$("forget").addEventListener("click", ()=>{ store.set("gh-token",""); $("tok").value=""; status("Schlüssel entfernt."); });
+window.addEventListener("beforeunload", e=>{ if (dirty){ e.preventDefault(); e.returnValue=""; } });
+load();
+}

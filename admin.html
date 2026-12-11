@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Songs verwalten – Hitstrahl</title>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.adm{display:grid;gap:12px;margin-top:18px}
+.song{background:var(--panel);border-radius:18px;padding:14px;display:grid;grid-template-columns:2fr 2fr 90px 3fr auto;gap:8px;align-items:end}
+.song label{font-size:13px;color:var(--soft);display:grid;gap:2px}
+.song .ops{display:flex;gap:6px;flex-wrap:wrap}
+.song .ops button{padding:8px 12px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.box{background:var(--panel);border-radius:18px;padding:14px 18px;margin-top:18px}
+.box p{margin:.3em 0}
+.st{font-weight:500;min-height:1.5em}
+.prev{margin-top:8px;grid-column:1/-1}
+.hit{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:8px}
+.hit img{width:48px;height:48px;border-radius:6px}.hit div{flex:1}.hit small{color:var(--soft)}
+.prev iframe{width:100%;max-width:420px;aspect-ratio:16/9;border:0;border-radius:12px}
+.bad-in{border-color:var(--pink);outline:2px solid var(--pink)}
+a{color:var(--pink)}
+@media(max-width:800px){.song{grid-template-columns:1fr 1fr}.song .wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Songs verwalten</h1>
+  <p class="sub">Hitstrahl – Susu Edition · <a href="./">zum Spiel</a> · <a href="karten.html">Karten drucken</a></p>
+
+  <div class="box" id="login">
+    <p><b>Zugang zu GitHub</b> – nötig zum Speichern. Der Schlüssel bleibt nur in diesem Browser.</p>
+    <p class="hint">Einmalig anlegen: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">neuen Fine-grained Token erstellen</a> → Repository access: „Only select repositories“ → <b>hitstrahl-susu-edition</b> → Permissions: <b>Contents: Read and write</b>.</p>
+    <div class="bar"><input id="tok" type="password" placeholder="github_pat_…" autocomplete="off" style="max-width:420px"><button class="main" id="saveTok">Merken</button><button id="forget">Vergessen</button></div>
+  </div>
+
+  <div class="box">
+    <p><b>Neuen Song suchen</b> (Apple Music)</p>
+    <div class="bar" style="margin-top:6px"><input id="q" placeholder="z. B. Oasis Wonderwall" style="max-width:420px"><button class="main" id="find">Suchen</button></div>
+    <div id="hits" class="adm"></div>
+  </div>
+
+  <div class="adm" id="songs"></div>
+  <div class="bar">
+    <button id="add">+ Song hinzufügen</button>
+    <button class="main" id="save">Speichern</button>
+    <span class="st" id="st" aria-live="polite"></span>
+  </div>
+  <p class="hint">Apple Music liefert die 30-Sekunden-Hörprobe. Den Link bekommst du in Apple Music über „Teilen → Link kopieren“ bei einem Song, oder du nutzt oben die Suche. YouTube ist der Joker mit dem ganzen Song: einfach den Link aus der Adresszeile oder „Teilen“ einfügen. Ein zweiter Link ist Ersatz, falls der erste nicht eingebettet werden darf. Nach dem Speichern ist die Änderung nach etwa einer Minute im Spiel sichtbar.</p>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>

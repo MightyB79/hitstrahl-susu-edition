@@ -1,47 +1,73 @@
 {
-const SONGS = window.SONGS || [];
+let SONGS = [];
 const COLORS = ["#ff4f86","#7b3fe4","#0f9d8a","#e0662b","#2c6fd6","#c2338f","#3f8f2f"];
 const $ = s => document.getElementById(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const color = s => COLORS[[...s.id].reduce((a,c)=>a+c.charCodeAt(0),0) % COLORS.length];
 
-/* ---------- YouTube-Player (unsichtbar) ---------- */
-let yt = null, ready = false, loaded = null, alt = 0, spinEl = null, pendingPlay = false;
+/* ---------- Apple-Hörprobe (30 Sek.) + YouTube-Joker (unsichtbar) ---------- */
+const au = new Audio(); au.preload = "auto";
+const prev = {};               // Song-ID -> Hörproben-URL
+let spinEl = null, mode = null;
+const jsonp = url => new Promise((res, rej) => {
+  const cb = "cb" + Math.random().toString(36).slice(2), sc = document.createElement("script");
+  const t = setTimeout(() => { delete window[cb]; sc.remove(); rej(new Error("timeout")); }, 8000);
+  window[cb] = d => { clearTimeout(t); delete window[cb]; sc.remove(); res(d); };
+  sc.onerror = () => { clearTimeout(t); rej(new Error("net")); };
+  sc.src = url + "&callback=" + cb; document.head.appendChild(sc);
+});
+function fetchPreview(s){
+  if (!s || !s.am || prev[s.id]) return Promise.resolve(prev[s?.id]);
+  return jsonp(`https://itunes.apple.com/lookup?id=${encodeURIComponent(s.am)}&country=de`)
+    .then(d => (prev[s.id] = d.results?.[0]?.previewUrl || null)).catch(() => null);
+}
+const spin = on => { if (spinEl) spinEl.classList.toggle("spin", on); };
+au.addEventListener("playing", () => mode === "preview" && spin(true));
+au.addEventListener("pause", () => mode === "preview" && spin(false));
+au.addEventListener("ended", () => { spin(false); note("Die Hörprobe ist zu Ende. Noch unsicher? Nimm den Joker!"); });
+
+let yt = null, ready = false, loaded = null, alt = 0;
 window.onYouTubeIframeAPIReady = () => {
   yt = new YT.Player("yt", { width: 200, height: 200,
     playerVars: { playsinline: 1, controls: 0, disablekb: 1, rel: 0 },
     events: {
-      onReady: () => { ready = true; const s = active(); if (s) cue(s); },
-      onStateChange: e => {
-        if (spinEl) spinEl.classList.toggle("spin", e.data === YT.PlayerState.PLAYING);
-      },
+      onReady: () => { ready = true; },
+      onStateChange: e => { if (mode === "yt") spin(e.data === YT.PlayerState.PLAYING); },
       onError: () => {
         const s = loaded; if (!s) return;
         if (alt + 1 < s.yt.length) { alt++; yt.loadVideoById({ videoId: s.yt[alt], startSeconds: s.start || 0 }); }
-        else note("Dieses Video lässt sich nicht abspielen. Bitte eine andere YouTube-ID in songs.js eintragen.");
+        else note("Dieses Video lässt sich nicht abspielen. Bitte in der Verwaltung einen anderen YouTube-Link eintragen.");
       }
     }
   });
 };
-function cue(s){
-  if (!ready || loaded === s) return;
-  loaded = s; alt = 0; yt.cueVideoById({ videoId: s.yt[0], startSeconds: s.start || 0 });
-}
+function cue(s){ fetchPreview(s); }
 function playSong(s, disc){
-  spinEl = disc;
-  if (!ready) { note("Der Player lädt noch, bitte gleich nochmal tippen."); return; }
+  stop(); spinEl = disc;
+  if (!s.am) return joker(s, disc);
+  const go = url => { if (!url) { note("Für diesen Song gibt es keine Hörprobe. Nimm den Joker."); return; }
+    mode = "preview"; if (au.src !== url) au.src = url;
+    au.play().catch(() => note("Bitte nochmal auf Anhören tippen.")); };
+  if (prev[s.id]) go(prev[s.id]); else { note("Lade Hörprobe …"); fetchPreview(s).then(u => { note(""); go(u); }); }
+}
+function joker(s, disc){
+  stop(); spinEl = disc;
+  if (!s.yt?.length) { note("Für diesen Song ist kein Joker hinterlegt."); return; }
+  if (!ready) { note("Der Joker lädt noch, bitte gleich nochmal tippen."); return; }
+  mode = "yt";
   if (loaded !== s) { loaded = s; alt = 0; yt.loadVideoById({ videoId: s.yt[0], startSeconds: s.start || 0 }); }
   else yt.playVideo();
+  note("Joker: ganzer Song von YouTube. Vorher kann kurz Werbung laufen.");
 }
-function stop(){ if (ready) yt.pauseVideo(); document.querySelectorAll(".disc").forEach(d=>d.classList.remove("spin")); }
+function stop(){ au.pause(); if (ready) yt.pauseVideo(); document.querySelectorAll(".disc").forEach(d=>d.classList.remove("spin")); }
 function note(t){ ($("listen").classList.contains("on") ? $("lrev") : $("msg")).textContent = t; }
-const active = () => lsong || cur;
+const amLink = s => s.am ? ` <a class="lnk" href="https://music.apple.com/de/song/${encodeURIComponent(s.am)}" target="_blank" rel="noopener">In Apple Music öffnen</a>` : "";
 
 /* ---------- Spiel ---------- */
 let line = [], deck = [], cur = null, pick = null, score = 0, phase = "start";
 const shuffle = a => { for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
 
-function newGame(){ deck = shuffle(SONGS.slice()); line = [deck.pop()]; score = 0; next(); }
+function newGame(){ if (SONGS.length < 2) return; deck = shuffle(SONGS.slice()); line = [deck.pop()]; score = 0; next(); }
 function next(){
   stop(); pick = null; $("msg").textContent = "";
   if (!deck.length) { cur = null; phase = "end"; render(); return; }
@@ -62,13 +88,13 @@ function render(){
   if (phase==="start"){ h="Bereit?"; p="Ein Song liegt schon als Startkarte im Zeitstrahl. Danach kommt Runde für Runde ein neuer."; b=`<button class="main" data-a="go">Spiel starten</button>`; }
   else if (phase==="guess"){
     h="Welches Jahr?"; p="Hör rein und wähle dann eine Lücke im Zeitstrahl.";
-    b=`<button data-a="play">▶ Anhören</button><button data-a="stop">Pause</button><button class="main" data-a="lock" ${pick===null?"disabled":""}>Einloggen</button>`;
+    b=`<button data-a="play">▶ Anhören</button><button data-a="stop">Pause</button>${cur.yt?.length?`<button data-a="joker">Joker</button>`:""}<button class="main" data-a="lock" ${pick===null?"disabled":""}>Einloggen</button>`;
   }
   else if (phase==="right"||phase==="wrong"){
     const ok = phase==="right";
     h = ok ? "Richtig!" : "Knapp daneben";
     p = `${esc(cur.artist)} – „${esc(cur.title)}“ ist von ${cur.year}.`;
-    b = `<button class="main" data-a="next">${deck.length?"Nächster Song":"Ergebnis"}</button>`;
+    b = `<button class="main" data-a="next">${deck.length?"Nächster Song":"Ergebnis"}</button>${amLink(cur)}`;
     $("msg").innerHTML = ok ? `<span class="ok">+1 Punkt, die Platte bleibt im Regal.</span>` : `<span class="bad">Diese Platte fliegt leider raus.</span>`;
   }
   else { const n=SONGS.length-1; h = score===n ? "Alles richtig, Susu!" : "Geschafft!"; p=`${score} von ${n} Songs richtig eingeordnet.`; b=`<button class="main" data-a="go">Nochmal spielen</button>`; }
@@ -85,12 +111,12 @@ function render(){
   $("row").innerHTML=r; line.forEach(s=>delete s.fresh);
   $("rowhint").style.visibility = g ? "visible" : "hidden";
 }
-$("list").innerHTML = SONGS.slice().sort((a,b)=>a.year-b.year).map(s=>`<tr><td>${esc(s.title)}</td><td>${esc(s.artist)}</td><td class="n">${s.year}</td></tr>`).join("");
+function renderList(){ $("list").innerHTML = SONGS.slice().sort((a,b)=>a.year-b.year).map(s=>`<tr><td>${esc(s.title)}</td><td>${esc(s.artist)}</td><td class="n">${s.year}</td></tr>`).join(""); }
 
 document.addEventListener("click", e=>{
   const t = e.target.closest("[data-a],[data-g]"); if (!t) return;
   if (t.dataset.g!==undefined){ pick=+t.dataset.g; render(); return; }
-  ({ go:newGame, play:()=>playSong(cur,$("disc")), stop, lock, next })[t.dataset.a]?.();
+  ({ go:newGame, play:()=>playSong(cur,$("disc")), joker:()=>joker(cur,$("disc")), stop, lock, next })[t.dataset.a]?.();
 });
 
 /* ---------- Hörmodus für QR-Karten (#song-id) ---------- */
@@ -107,11 +133,14 @@ function listen(){
 $("listen").addEventListener("click", e=>{
   const a = e.target.closest("[data-l]")?.dataset.l; if (!a) return;
   if (a==="play") playSong(lsong, $("ldisc"));
+  if (a==="joker") joker(lsong, $("ldisc"));
   if (a==="stop") stop();
-  if (a==="show"){ $("ldisc").querySelector("b").textContent=lsong.year; $("lrev").innerHTML=`<b>${esc(lsong.artist)} – „${esc(lsong.title)}“</b><br>${lsong.year}`; }
+  if (a==="show"){ $("ldisc").querySelector("b").textContent=lsong.year; $("lrev").innerHTML=`<b>${esc(lsong.artist)} – „${esc(lsong.title)}“</b><br>${lsong.year}<br>${amLink(lsong)}`; }
 });
 $("lback").addEventListener("click", ()=>{ history.replaceState(null,"",location.pathname); lsong=null; listen(); });
 window.addEventListener("hashchange", listen);
 
-render(); listen();
+render();
+fetch("songs.json?t="+Date.now()).then(r=>r.json()).then(d=>{ SONGS = d.filter(s=>s.am || s.yt?.length); renderList(); listen(); })
+  .catch(()=>{ $("p").textContent = "Die Songliste konnte nicht geladen werden."; });
 }

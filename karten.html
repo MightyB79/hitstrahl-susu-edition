@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Karten drucken – Hitstrahl</title>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Rubik,sans-serif;background:#ddd;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tools{padding:16px;background:#2a0a22;color:#ffe9ef;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.tools button{font:500 16px Rubik;padding:10px 18px;border-radius:999px;border:0;background:#ff4f86;color:#fff;cursor:pointer}
+.tools a{color:#ff9ab8}
+.sheet{width:210mm;height:297mm;margin:10mm auto;background:#fff;position:relative;display:grid;grid-template-columns:repeat(3,62mm);grid-auto-rows:62mm;justify-content:center;align-content:center;page-break-after:always;break-after:page}
+.c{position:relative;overflow:hidden;outline:.2mm dashed #bbb}
+.front{background:#2a0a22;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3.5mm 0 3mm}
+.front .ring{position:absolute;inset:2mm;border-radius:50%;background:radial-gradient(circle,#262626 0 55%,#191919 56% 70%,#242424 71% 85%,#1a1a1a 86%)}
+.front h4{position:relative;margin:0;font:400 11pt Shrikhand,serif;color:#ff4f86}
+.front .qr{position:relative;width:34mm;height:34mm;background:#fff;border-radius:2mm;padding:1.5mm}
+.front .qr svg{width:100%;height:100%;display:block}
+.front small{position:relative;font-size:7pt}
+.back{color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:9mm 4mm}
+.back .y{font:400 38pt/1 Shrikhand,serif}
+.back .t{font-size:12pt;line-height:1.2}
+.empty{outline:0}
+@media print{body{background:#fff}.tools{display:none}.sheet{margin:0}}
+</style>
+</head>
+<body>
+<div class="tools">
+  <button id="print">Drucken</button>
+  <span>Beidseitig drucken, „an der langen Kante wenden“, Skalierung 100 %. Danach an den gestrichelten Linien schneiden.</span>
+  <a href="admin.html">zurück zur Verwaltung</a>
+</div>
+<div id="out"></div>
+<script src="qrcode.js"></script>
+<script>
+{
+const COLORS = ["#ff4f86","#7b3fe4","#0f9d8a","#e0662b","#2c6fd6","#c2338f","#3f8f2f"];
+const color = s => COLORS[[...s.id].reduce((a,c)=>a+c.charCodeAt(0),0) % COLORS.length];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const base = new URL("./", location.href).href;
+const qr = text => { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); };
+document.getElementById("print").onclick = () => window.print();
+fetch("songs.json?t=" + Date.now()).then(r => r.json()).then(songs => {
+  let html = "";
+  for (let p = 0; p < songs.length; p += 12) {
+    const b = songs.slice(p, p + 12);
+    html += `<section class="sheet">` + b.map(s => `<div class="c front"><div class="ring"></div><h4>Hitstrahl · Susu Edition</h4><div class="qr">${qr(base + "#" + s.id)}</div><small>Scannen, hören, einordnen</small></div>`).join("") + `</section>`;
+    const cells = [];
+    for (let r = 0; r < Math.ceil(b.length / 3); r++) for (let c = 2; c >= 0; c--) {
+      const s = b[r * 3 + c];
+      cells.push(s ? `<div class="c back" style="background:${color(s)}"><div class="t">${esc(s.artist)}</div><div class="y">${esc(s.year)}</div><div class="t">„${esc(s.title)}“</div></div>` : `<div class="c empty"></div>`);
+    }
+    html += `<section class="sheet">${cells.join("")}</section>`;
+  }
+  document.getElementById("out").innerHTML = html;
+});
+}
+</script>
+</body>
+</html>

@@ -38,20 +38,19 @@
     <table class="stack"><thead><tr><th>Song</th><th>Interpret</th><th>Jahr</th></tr></thead><tbody id="list"></tbody></table>
   </details>
 </main>
-<footer>Mit Karten spielen: QR-Code mit der Handykamera scannen, abspielen, einordnen, umdrehen.</footer>
+<footer>Mit Karten spielen: QR-Code mit der Handykamera scannen, abspielen, einordnen, umdrehen. · <a href="admin.html">Songs verwalten</a></footer>
 
 <section class="listen" id="listen" aria-live="polite">
   <h2>Hör mal, Susu!</h2>
   <div class="disc" id="ldisc"><b>?</b></div>
   <div class="btns" id="lbtns" style="justify-content:center">
-    <button class="main" data-l="play">▶ Abspielen</button><button data-l="stop">Pause</button><button data-l="show">Auflösen</button>
+    <button class="main" data-l="play">▶ Abspielen</button><button data-l="stop">Pause</button><button data-l="joker">Joker</button><button data-l="show">Auflösen</button>
   </div>
   <div class="reveal" id="lrev"></div>
   <button id="lback">Zum Spiel</button>
 </section>
 
 <div class="yt" aria-hidden="true"><div id="yt"></div></div>
-<script src="songs.js"></script>
 <script src="app.js"></script>
 <script src="https://www.youtube.com/iframe_api"></script>
 </body>

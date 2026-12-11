@@ -3,5 +3,9 @@
 Ein Musik-Ratespiel: Song hören und auf dem Zeitstrahl nach Erscheinungsjahr einordnen.
 
 - Spiel: https://mightyb79.github.io/hitstrahl-susu-edition/
-- Neue Songs: in `songs.js` eine Zeile ergänzen.
-- Karten-QR-Codes zeigen auf `…/#<song-id>` und öffnen den Hörmodus.
+- Songs verwalten: https://mightyb79.github.io/hitstrahl-susu-edition/admin.html
+- Karten drucken: https://mightyb79.github.io/hitstrahl-susu-edition/karten.html
+
+Hörprobe: 30 Sekunden von Apple Music (Feld `am` = Apple-Track-ID).
+Joker: ganzer Song über einen unsichtbaren YouTube-Player (Feld `yt`).
+Die QR-Codes zeigen auf `…/#<id>` und öffnen den Hörmodus. Die `id` eines Songs nie ändern, sonst passen gedruckte Karten nicht mehr.

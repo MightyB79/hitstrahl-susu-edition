@@ -27,17 +27,26 @@ body{margin:0;font-family:Rubik,sans-serif;background:#ddd;-webkit-print-color-a
 .back .y{font:400 36pt/1 Shrikhand,serif;text-shadow:.8mm .8mm 0 #ffd23f,1.6mm 1.6mm 0 #1d0b33}
 .back .t{position:relative;z-index:1;font-size:12pt;line-height:1.2;font-weight:700}
 .empty{outline:0}
-@media print{body{background:#fff}.tools{display:none}.sheet{margin:0}}
+.pick{padding:12px 16px;background:#2b1150;color:#fff4e6;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.pick label{display:flex;gap:6px;align-items:center;min-height:32px}
+.pick input{width:18px;height:18px}
+.tools button.sec{background:transparent;border:2px solid #ffd23f}
+.new{color:#ffd23f;font-weight:700}
+@media print{body{background:#fff}.tools,.pick{display:none}.sheet{margin:0}}
 </style>
 </head>
 <body>
 <div class="tools">
   <button id="print">Drucken</button>
   <span>Beidseitig drucken, „an der langen Kante wenden“, Skalierung 100 %. Danach an den gestrichelten Linien schneiden.</span>
+  <button class="sec" id="all">Alle</button>
+  <button class="sec" id="fresh">Nur neue</button>
+  <span id="info"></span>
   <a href="admin.html">zurück zur Verwaltung</a>
 </div>
+<div class="pick" id="pick"></div>
 <div id="out"></div>
-<script src="qrcode.js?v=6"></script>
+<script src="qrcode.js?v=7"></script>
 <script>
 {
 const COLORS = ["#ff3d8b","#8a4dff","#12a594","#f26b1d","#c2338f","#3b6fff","#43a047"];
@@ -45,11 +54,14 @@ const color = s => COLORS[[...s.id].reduce((a,c)=>a+c.charCodeAt(0),0) % COLORS.
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const base = new URL("./", location.href).href;
 const qr = text => { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); };
-document.getElementById("print").onclick = () => window.print();
-fetch("songs.json?t=" + Date.now()).then(r => r.json()).then(songs => {
+const $ = id => document.getElementById(id);
+const store = { get(){ try { return JSON.parse(localStorage.getItem("printed")||"[]"); } catch { return []; } }, set(v){ try { localStorage.setItem("printed", JSON.stringify(v)); } catch {} } };
+let songs = [], sel = new Set();
+function build(){
+  const list = songs.filter(s => sel.has(s.id));
   let html = "";
-  for (let p = 0; p < songs.length; p += 12) {
-    const b = songs.slice(p, p + 12);
+  for (let p = 0; p < list.length; p += 12) {
+    const b = list.slice(p, p + 12);
     html += `<section class="sheet">` + b.map(s => `<div class="c front"><div class="ring"></div><h4>Hitstrahl</h4><div class="qr">${qr(base + "#" + s.id)}</div><small>Susu Edition</small></div>`).join("") + `</section>`;
     const cells = [];
     for (let r = 0; r < Math.ceil(b.length / 3); r++) for (let c = 2; c >= 0; c--) {
@@ -58,8 +70,22 @@ fetch("songs.json?t=" + Date.now()).then(r => r.json()).then(songs => {
     }
     html += `<section class="sheet">${cells.join("")}</section>`;
   }
-  document.getElementById("out").innerHTML = html;
-});
+  $("out").innerHTML = html || `<p style="padding:24px">Keine Karten ausgewählt.</p>`;
+  $("info").textContent = `${list.length} von ${songs.length} Karten · ${Math.ceil(list.length/12)*2} Seiten`;
+}
+function pickList(){
+  const done = new Set(store.get());
+  $("pick").innerHTML = songs.map(s => `<label><input type="checkbox" data-id="${esc(s.id)}" ${sel.has(s.id)?"checked":""}> ${esc(s.artist)} – ${esc(s.title)}${done.has(s.id)?"":' <span class="new">neu</span>'}</label>`).join("");
+}
+$("pick").addEventListener("change", e => { const id = e.target.dataset.id; if (!id) return; e.target.checked ? sel.add(id) : sel.delete(id); build(); });
+$("all").onclick = () => { sel = new Set(songs.map(s => s.id)); pickList(); build(); };
+$("fresh").onclick = () => { const done = new Set(store.get()); sel = new Set(songs.filter(s => !done.has(s.id)).map(s => s.id)); pickList(); build(); };
+$("print").onclick = () => { window.print(); const done = new Set(store.get()); sel.forEach(id => done.add(id)); store.set([...done]); pickList(); };
+// immer die aktuelle Liste direkt aus GitHub (ohne Wartezeit nach dem Speichern), sonst von der Seite
+fetch("https://api.github.com/repos/MightyB79/hitstrahl-susu-edition/contents/songs.json?ref=main&t=" + Date.now(), { headers: { Accept: "application/vnd.github.raw+json" }, cache: "no-store" })
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .catch(() => fetch("songs.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()))
+  .then(d => { songs = d; sel = new Set(songs.map(s => s.id)); pickList(); build(); });
 }
 </script>
 </body>

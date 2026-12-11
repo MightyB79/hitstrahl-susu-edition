@@ -141,6 +141,6 @@ $("lback").addEventListener("click", ()=>{ history.replaceState(null,"",location
 window.addEventListener("hashchange", listen);
 
 render();
-fetch("songs.json?t="+Date.now()).then(r=>r.json()).then(d=>{ SONGS = d.filter(s=>s.am || s.yt?.length); renderList(); listen(); })
+fetch("https://api.github.com/repos/MightyB79/hitstrahl-susu-edition/contents/songs.json?ref=main&t="+Date.now(),{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).catch(()=>fetch("songs.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json())).then(d=>{ SONGS = d.filter(s=>s.am || s.yt?.length); renderList(); listen(); })
   .catch(()=>{ $("p").textContent = "Die Songliste konnte nicht geladen werden."; });
 }

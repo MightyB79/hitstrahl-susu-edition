@@ -111,7 +111,7 @@ $("save").addEventListener("click", async ()=>{
     const j = await r.json();
     if (!r.ok) throw new Error(r.status===401?"Der Schlüssel ist ungültig oder abgelaufen.":r.status===409?"Die Liste wurde inzwischen woanders geändert. Bitte Seite neu laden.":r.status===403||r.status===404?"Der Schlüssel hat keine Schreibrechte für das Repo.":(j.message||r.status));
     sha = j.content.sha; songs = clean; dirty=false; render();
-    status("Gespeichert. In etwa einer Minute ist es im Spiel.","ok");
+    status("Gespeichert. Spiel und Karten zeigen es ab sofort (eventuell einmal neu laden).","ok");
   } catch(e){ status("Nicht gespeichert: "+e.message,"bad"); }
 });
 

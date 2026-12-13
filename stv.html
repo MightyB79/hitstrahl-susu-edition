@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d0b33">
+<title>STV – Susus Musikfernsehen</title>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Monoton&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=12">
+<style>
+/* STV: ein Röhrenfernseher im 70er-Holzgehäuse, auf dem Susus Videos rund um die Uhr laufen */
+.stvwrap{max-width:1000px;margin:auto;padding:clamp(16px,3vw,32px) max(4vw,12px) 32px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.head h1{font-size:clamp(40px,8vw,64px)}
+.head a{color:var(--sun);font-weight:700}
+.tv{position:relative;margin:56px auto 0;padding:clamp(14px,2.6vw,26px);border-radius:38px;
+  background:repeating-linear-gradient(92deg,#6b3a1c 0 6px,#7a4522 6px 9px,#5e3218 9px 15px,#83502a 15px 17px);
+  box-shadow:inset 0 0 0 4px #3a1c0b,inset 0 6px 14px #ffffff33,0 30px 50px -20px #000,0 0 80px 10px #ff3d8b33;
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(70px,12vw,120px);gap:clamp(12px,2vw,22px)}
+.tv::before,.tv::after{content:"";position:absolute;top:-52px;width:4px;height:70px;background:linear-gradient(#e8e8e8,#888);border-radius:2px;z-index:-1}
+.tv::before{left:44%;transform:rotate(-28deg);transform-origin:bottom}.tv::after{left:52%;transform:rotate(24deg);transform-origin:bottom}
+.bezel{background:#151515;border-radius:30px;padding:clamp(10px,1.6vw,16px);box-shadow:inset 0 0 0 3px #000,inset 0 0 22px #000}
+.screen{position:relative;aspect-ratio:4/3;border-radius:26px/22px;overflow:hidden;background:#050505;box-shadow:inset 0 0 60px #000}
+.screen #yt,.screen iframe{position:absolute;top:0;left:-16.7%;width:133.4%;height:100%;border:0}
+.glass{position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:inherit;
+  background:repeating-linear-gradient(#0000 0 2px,#00000026 2px 3px),radial-gradient(ellipse at 30% 20%,#ffffff1f,#0000 45%),radial-gradient(ellipse at center,#0000 60%,#000a 100%)}
+.bug{position:absolute;top:5%;right:5%;z-index:3;font:400 clamp(16px,3vw,26px) Monoton,cursive;color:#ffffffd0;text-shadow:0 0 8px #ff3d8b,0 0 2px #000;letter-spacing:.06em;pointer-events:none}
+.lower{position:absolute;left:5%;bottom:7%;z-index:3;max-width:80%;pointer-events:none;transform:translateX(-120%);transition:transform .6s cubic-bezier(.2,.9,.3,1.2)}
+.lower.on{transform:none}
+.lower .a{display:inline-block;background:var(--pink);color:#fff;font:700 clamp(13px,2.2vw,20px) Rubik,sans-serif;padding:4px 12px;box-shadow:3px 3px 0 var(--sun)}
+.lower .t{display:block;width:max-content;max-width:100%;margin-top:4px;background:#1d0b33e6;color:var(--sun);font:400 clamp(16px,3vw,28px) Shrikhand,serif;padding:4px 12px}
+.lower .y{display:inline-block;margin-top:4px;background:var(--teal);color:#06231f;font:700 clamp(12px,2vw,16px) Rubik,sans-serif;padding:2px 10px}
+.off{position:absolute;inset:0;z-index:4;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;background:radial-gradient(circle,#2a0f4a,#050505 70%);color:var(--ink)}
+.off b{font:400 clamp(44px,10vw,90px) Monoton,cursive;color:var(--pink);text-shadow:0 0 18px #ff3d8b}
+.off.gone{display:none}
+.snow{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;background:repeating-radial-gradient(circle at 17% 32%,#fff 0 1px,#000 1px 3px),repeating-radial-gradient(circle at 73% 61%,#bbb 0 1px,#111 1px 2px);background-size:7px 9px,5px 6px;mix-blend-mode:screen;transition:opacity .15s}
+.snow.on{opacity:.9;animation:snow .12s steps(3) infinite}
+@keyframes snow{50%{background-position:3px 2px,-2px 1px}}
+.panel{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0;border-radius:18px;background:#2a160a;box-shadow:inset 0 0 0 3px #1a0d05}
+.knob{width:clamp(48px,8vw,72px);aspect-ratio:1;border-radius:50%;border:0;padding:0;min-height:0;cursor:pointer;color:#1d0b33;font:700 clamp(14px,2.4vw,20px) Rubik,sans-serif;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#fff,#d6d0e6 40%,#8a7fa8 75%,#4a4060);box-shadow:0 4px 0 #120800,inset 0 -3px 6px #0005}
+.knob:hover{transform:rotate(-12deg)}.knob:active{transform:translateY(2px) rotate(20deg)}
+.knob.on{background:radial-gradient(circle at 35% 30%,#fff,var(--sun) 40%,var(--orange) 80%)}
+.knob:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.lbl{font-size:11px;color:#e8c9a8;text-align:center;line-height:1.1;margin-top:-8px}
+.grille{flex:1;width:70%;min-height:40px;border-radius:8px;background:repeating-linear-gradient(#1a0d05 0 3px,#3a2210 3px 6px)}
+.feet{display:flex;justify-content:space-between;width:70%;margin:0 auto}.feet i{width:44px;height:22px;background:#2a160a;border-radius:0 0 10px 10px}
+.prog{margin-top:22px;background:var(--panel);border-radius:22px;padding:14px 18px;border:2px solid var(--line)}
+.prog summary{font:400 20px Shrikhand,serif;color:var(--orange);cursor:pointer}
+.prog ol{margin:10px 0 0;padding-left:28px;columns:2 260px;column-gap:28px}
+.prog li{padding:3px 0;break-inside:avoid}.prog li button{all:unset;cursor:pointer}.prog li button:hover{color:var(--sun)}
+.prog li.now{color:var(--sun);font-weight:700}
+.mode{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mode button.sel{background:var(--sun);color:var(--bg)}
+@media(max-width:640px){.tv{grid-template-columns:1fr}.panel{flex-direction:row;justify-content:center;flex-wrap:wrap;padding:10px}.grille,.lbl{display:none}}
+@media(prefers-reduced-motion:reduce){.snow.on{animation:none}.lower{transition:none}}
+</style>
+</head>
+<body>
+<div class="stvwrap">
+  <div class="head"><h1>STV</h1><p class="sub"><b>Susus Musikfernsehen</b><br>Alle Videos aus dem Spiel, eins nach dem anderen. · <a href="./">zum Spiel</a></p></div>
+
+  <div class="tv">
+    <div class="bezel"><div class="screen" id="screen">
+      <div id="yt"></div>
+      <div class="snow" id="snow"></div>
+      <div class="glass"></div>
+      <div class="bug">STV</div>
+      <div class="lower" id="lower"><span class="a" id="la"></span><span class="t" id="lt"></span><span class="y" id="ly"></span></div>
+      <div class="off" id="off"><b>STV</b><button class="main" id="power">Einschalten</button><span class="hint">Vor manchen Videos kann YouTube kurz Werbung zeigen.</span></div>
+    </div></div>
+    <div class="panel">
+      <button class="knob" id="kprev" aria-label="Vorheriges Video">◀</button><span class="lbl">zurück</span>
+      <button class="knob" id="kplay" aria-label="Pause oder weiter">❚❚</button><span class="lbl">Pause</span>
+      <button class="knob" id="knext" aria-label="Nächstes Video">▶</button><span class="lbl">weiter</span>
+      <button class="knob" id="kfull" aria-label="Vollbild">⛶</button><span class="lbl">groß</span>
+      <div class="grille"></div>
+    </div>
+  </div>
+  <div class="feet"><i></i><i></i></div>
+
+  <details class="prog" id="prog">
+    <summary>Programm</summary>
+    <div class="mode"><button id="mShuffle" class="sel">Zufall</button><button id="mYear">Zeitreise (nach Jahr)</button></div>
+    <ol id="plist"></ol>
+  </details>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let songs = [], list = [], pos = 0, alt = 0, yt = null, ready = false, on = false, mode = "shuffle", lowerT = null, endShown = false;
+const shuffle = a => { for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+
+function arrange(keepId){
+  list = mode === "year" ? songs.slice().sort((a,b)=>a.year-b.year) : shuffle(songs.slice());
+  pos = Math.max(0, list.findIndex(s=>s.id===keepId));
+  $("mShuffle").classList.toggle("sel", mode==="shuffle"); $("mYear").classList.toggle("sel", mode==="year");
+  renderList();
+}
+function renderList(){
+  $("plist").innerHTML = list.map((s,i)=>`<li class="${i===pos?"now":""}"><button data-i="${i}">${esc(s.year)} · ${esc(s.artist)} – ${esc(s.title)}</button></li>`).join("");
+}
+function lower(show){
+  const s = list[pos]; if (!s) return;
+  $("la").textContent = s.artist; $("lt").textContent = s.title; $("ly").textContent = s.year;
+  $("lower").classList.toggle("on", show);
+}
+function flash(){ $("snow").classList.add("on"); setTimeout(()=>$("snow").classList.remove("on"), 450); }
+function play(i){
+  if (!list.length || !ready) return;
+  pos = (i + list.length) % list.length; alt = 0; endShown = false;
+  flash(); lower(false); renderList();
+  yt.loadVideoById(list[pos].yt[0]);
+  clearTimeout(lowerT); lowerT = setTimeout(()=>{ lower(true); setTimeout(()=>lower(false), 9000); }, 1800);
+}
+window.onYouTubeIframeAPIReady = () => {
+  yt = new YT.Player("yt", { width: "100%", height: "100%",
+    playerVars: { playsinline: 1, controls: 0, rel: 0, iv_load_policy: 3, disablekb: 1, modestbranding: 1 },
+    events: {
+      onReady: () => { ready = true; },
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.ENDED) play(pos + 1);
+        $("kplay").textContent = e.data === YT.PlayerState.PAUSED ? "▶" : "❚❚";
+      },
+      onError: () => { const s = list[pos]; if (s && alt + 1 < s.yt.length) { alt++; yt.loadVideoById(s.yt[alt]); } else play(pos + 1); }
+    }
+  });
+};
+// Bauchbinde kurz vor Ende noch einmal
+setInterval(()=>{ if (!ready || !on || endShown) return; try { const d = yt.getDuration(), t = yt.getCurrentTime(); if (d > 40 && d - t < 20) { endShown = true; lower(true); setTimeout(()=>lower(false), 8000); } } catch {} }, 1000);
+
+$("power").addEventListener("click", ()=>{ if (!ready || !list.length) return; on = true; $("off").classList.add("gone"); play(pos); });
+$("knext").addEventListener("click", ()=> on && play(pos + 1));
+$("kprev").addEventListener("click", ()=> on && play(pos - 1));
+$("kplay").addEventListener("click", ()=>{ if (!on) return; const st = yt.getPlayerState(); st === YT.PlayerState.PLAYING ? yt.pauseVideo() : yt.playVideo(); });
+$("kfull").addEventListener("click", ()=>{ const el = $("screen"); (document.fullscreenElement ? document.exitFullscreen() : (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el))?.catch?.(()=>{}); });
+$("plist").addEventListener("click", e=>{ const b = e.target.closest("[data-i]"); if (!b) return; if (!on){ on = true; $("off").classList.add("gone"); } play(+b.dataset.i); });
+$("mShuffle").addEventListener("click", ()=>{ mode="shuffle"; arrange(list[pos]?.id); });
+$("mYear").addEventListener("click", ()=>{ mode="year"; arrange(list[pos]?.id); });
+document.addEventListener("keydown", e=>{ if (!on) return; if (e.key==="ArrowRight") play(pos+1); if (e.key==="ArrowLeft") play(pos-1); });
+
+fetch("https://api.github.com/repos/MightyB79/hitstrahl-susu-edition/contents/songs.json?ref=main&t="+Date.now(),{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"})
+  .then(r=>r.ok?r.json():Promise.reject()).catch(()=>fetch("songs.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()))
+  .then(d=>{ songs = d.filter(s=>s.yt?.length); arrange(); });
+}
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

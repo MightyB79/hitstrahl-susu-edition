@@ -140,6 +140,57 @@ $("listen").addEventListener("click", e=>{
 $("lback").addEventListener("click", ()=>{ history.replaceState(null,"",location.pathname); lsong=null; listen(); });
 window.addEventListener("hashchange", listen);
 
+/* ---------- QR-Scanner im Browser (nächste Karte) ---------- */
+let stream = null, scanning = false, detector = null;
+const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+async function openScan(){
+  stop();
+  $("scan").classList.add("on"); $("scanmsg").textContent = "Halte den QR-Code der nächsten Karte in den Rahmen.";
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+  } catch (e) {
+    $("scanmsg").textContent = "Die Kamera ist nicht freigegeben. Erlaube den Kamerazugriff für diese Seite oder scanne mit der normalen Kamera-App.";
+    return;
+  }
+  const v = $("cam"); v.srcObject = stream; await v.play().catch(()=>{});
+  if ("BarcodeDetector" in window) { try { detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch { detector = null; } }
+  scanning = true; requestAnimationFrame(tick);
+}
+function closeScan(){
+  scanning = false; $("scan").classList.remove("on");
+  if (stream) { stream.getTracks().forEach(t=>t.stop()); stream = null; }
+}
+let busy = false;
+async function tick(){
+  if (!scanning) return;
+  const v = $("cam");
+  if (!busy && v.readyState >= 2 && v.videoWidth) {
+    busy = true;
+    try {
+      let text = null;
+      if (detector) { const r = await detector.detect(v); text = r[0]?.rawValue || null; }
+      else if (window.jsQR) {
+        const w = 480, h = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = h;
+        cx.drawImage(v, 0, 0, w, h); const r = jsQR(cx.getImageData(0,0,w,h).data, w, h, { inversionAttempts: "dontInvert" }); text = r?.data || null;
+      }
+      if (text) found(text);
+    } catch {}
+    busy = false;
+  }
+  if (scanning) requestAnimationFrame(tick);
+}
+function found(text){
+  let id = null;
+  try { const u = new URL(text); if (u.pathname.replace(/\/$/,"") === location.pathname.replace(/\/$/,"").replace(/\/index\.html$/,"")) id = u.hash.slice(1); } catch {}
+  if (!id || !SONGS.some(s=>s.id===id)) { $("scanmsg").textContent = "Das ist keine Hitstrahl-Karte. Versuch es nochmal."; return; }
+  if (navigator.vibrate) navigator.vibrate(80);
+  closeScan();
+  if (location.hash.slice(1) === id) listen(); else location.hash = id;
+  setTimeout(()=>{ if (lsong) { $("lrev").textContent = "Karte erkannt!"; playSong(lsong, $("ldisc")); } }, 150);
+}
+$("lscan").addEventListener("click", openScan);
+$("scanclose").addEventListener("click", closeScan);
+
 render();
 fetch("https://api.github.com/repos/MightyB79/hitstrahl-susu-edition/contents/songs.json?ref=main&t="+Date.now(),{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).catch(()=>fetch("songs.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json())).then(d=>{ SONGS = d.filter(s=>s.am || s.yt?.length); renderList(); listen(); })
   .catch(()=>{ $("p").textContent = "Die Songliste konnte nicht geladen werden."; });

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Songs verwalten – Hitstrahl</title>
 <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Monoton&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <style>
 .adm{display:grid;gap:12px;margin-top:18px}
 .song{background:var(--panel);border-radius:18px;padding:14px;display:grid;grid-template-columns:2fr 2fr 90px 3fr auto;gap:8px;align-items:end}
@@ -34,8 +34,9 @@ a{color:var(--pink)}
 .tl .tick{position:absolute;font-size:12px;color:var(--soft);transform:translateX(-50%);white-space:nowrap}
 .tl .tick::before{content:"";position:absolute;left:50%;top:-10px;width:2px;height:8px;background:var(--soft)}
 .tl .dec{font-weight:700;color:var(--ink)}
+.tl .tick.gap{background:var(--panel);padding:0 4px;font-weight:700;color:var(--sun)}.tl .tick.gap::before{display:none}
 .tl .chip{position:absolute;transform:translateX(-50%);width:104px;padding:5px 8px;border-radius:12px;color:#fff;font-size:12px;line-height:1.25;box-shadow:2px 2px 0 #0006;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tl .chip b{font-family:Shrikhand,serif;font-weight:400;font-size:14px;display:block}
+.tl .chip b{font-weight:700;font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis}
 .tl .stem{position:absolute;width:2px;background:#ffffff55;transform:translateX(-50%)}
 @media(max-width:800px){.song{grid-template-columns:1fr 1fr}.song .wide{grid-column:1/-1}}
 </style>
@@ -68,6 +69,6 @@ a{color:var(--pink)}
   </div>
   <p class="hint">Apple Music liefert die 30-Sekunden-Hörprobe. Den Link bekommst du in Apple Music über „Teilen → Link kopieren“ bei einem Song, oder du nutzt oben die Suche. YouTube ist der Joker mit dem ganzen Song: einfach den Link aus der Adresszeile oder „Teilen“ einfügen. Ein zweiter Link ist Ersatz, falls der erste nicht eingebettet werden darf. Nach dem Speichern sind neue Songs sofort im Spiel und unter „Karten drucken“.</p>
 </main>
-<script src="admin.js?v=10"></script>
+<script src="admin.js?v=11"></script>
 </body>
 </html>

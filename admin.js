@@ -36,7 +36,32 @@ async function load(){
   render(); status("");
 }
 
+const COLORS = ["#ff3d8b","#8a4dff","#12a594","#f26b1d","#c2338f","#3b6fff","#43a047"];
+function renderStats(){
+  const ok = songs.filter(s => s.year > 1900 && s.year < 2100);
+  const ys = ok.map(s => s.year);
+  const decs = new Set(ys.map(y => Math.floor(y/10)*10));
+  const card = (n, t, big) => `<div class="stat${big?" big":""}"><b>${esc(n)}</b><span>${esc(t)}</span></div>`;
+  $("stats").innerHTML = card(songs.length, songs.length===1?"Song im Spiel":"Songs im Spiel", true)
+    + (ys.length ? card(Math.min(...ys), "ältester") + card(Math.max(...ys), "neuester") + card(decs.size, decs.size===1?"Jahrzehnt":"Jahrzehnte") : "")
+    + card(songs.filter(s=>s.yt?.length).length, "mit Joker");
+  // Quer-Zeitstrahl
+  if (!ok.length){ $("tl").innerHTML = `<p class="hint" style="padding:0 16px">Noch keine Songs mit Jahr.</p>`; $("tl").style.height="auto"; return; }
+  const min = Math.floor((Math.min(...ys)-1)/5)*5, max = Math.ceil((Math.max(...ys)+1)/5)*5;
+  const PX = 34, PAD = 70, W = (max-min)*PX + 2*PAD, ROW = 44;
+  const x = y => PAD + (y-min)*PX + PX/2;
+  const sorted = ok.slice().sort((a,b)=>a.year-b.year || a.artist.localeCompare(b.artist));
+  const lanes = []; const placed = sorted.map(s => { const cx = x(s.year); let l = 0; while ((lanes[l] ?? -1e9) > cx - 124) l++; lanes[l] = cx; return { s, cx, l }; });
+  const top = lanes.length * ROW + 10, H = top + 40;
+  let h = `<div class="axis" style="top:${top}px"></div>`;
+  for (let y = min; y <= max; y++) if (y % 5 === 0) h += `<div class="tick${y%10===0?" dec":""}" style="left:${x(y)}px;top:${top+16}px">${y}</div>`;
+  const idx = new Map(songs.map((s,i)=>[s,i]));
+  h += placed.map(({s,cx,l}) => { const ty = top - (l+1)*ROW; const c = COLORS[idx.get(s) % COLORS.length];
+    return `<div class="stem" style="left:${cx}px;top:${ty+36}px;height:${top-ty-36}px"></div><div class="chip" style="left:${cx}px;top:${ty}px;background:${c}" title="${esc(s.artist)} – ${esc(s.title)} (${s.year})"><b>${s.year}</b>${esc(s.artist)} – ${esc(s.title)}</div>`; }).join("");
+  $("tl").style.width = W + "px"; $("tl").style.height = H + "px"; $("tl").innerHTML = h;
+}
 function render(){
+  renderStats();
   $("songs").innerHTML = songs.map((s,i)=>`
   <div class="song" data-i="${i}">
     <label>Titel<input data-k="title" value="${esc(s.title)}"></label>
@@ -58,6 +83,7 @@ $("songs").addEventListener("input", e=>{
   const s = songs[+row.dataset.i], v = e.target.value; dirty = true;
   if (k==="title"||k==="artist") s[k]=v;
   if (k==="year") s.year = parseInt(v,10)||"";
+  if (k==="title"||k==="artist"||k==="year") { clearTimeout(window._st); window._st = setTimeout(renderStats, 400); }
   if (k==="am"){ const id = amId(v); e.target.classList.toggle("bad-in", !!v.trim() && !id); s.am = id || undefined; }
   if (k==="start") s.start = parseInt(v,10)||0;
   if (k==="yt0"||k==="yt1"){

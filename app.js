@@ -47,7 +47,7 @@ function playSong(s, disc){
   if (!s.am) return joker(s, disc);
   const go = url => { if (!url) { note("Für diesen Song gibt es keine Hörprobe. Nimm den Joker."); return; }
     mode = "preview"; if (au.src !== url) au.src = url;
-    au.play().catch(() => note("Bitte nochmal auf Anhören tippen.")); };
+    au.play().catch(() => note("Bitte nochmal auf ▶ tippen.")); };
   if (prev[s.id]) go(prev[s.id]); else { note("Lade Hörprobe …"); fetchPreview(s).then(u => { note(""); go(u); }); }
 }
 function joker(s, disc){

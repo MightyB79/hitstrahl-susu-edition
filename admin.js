@@ -48,16 +48,23 @@ function renderStats(){
   // Quer-Zeitstrahl
   if (!ok.length){ $("tl").innerHTML = `<p class="hint" style="padding:0 16px">Noch keine Songs mit Jahr.</p>`; $("tl").style.height="auto"; return; }
   const min = Math.floor((Math.min(...ys)-1)/5)*5, max = Math.ceil((Math.max(...ys)+1)/5)*5;
-  const PX = 34, PAD = 70, W = (max-min)*PX + 2*PAD, ROW = 44;
+  const PX = 52, PAD = 60, CW = 104, W = (max-min)*PX + 2*PAD, ROW = 42;
   const x = y => PAD + (y-min)*PX + PX/2;
   const sorted = ok.slice().sort((a,b)=>a.year-b.year || a.artist.localeCompare(b.artist));
-  const lanes = []; const placed = sorted.map(s => { const cx = x(s.year); let l = 0; while ((lanes[l] ?? -1e9) > cx - 124) l++; lanes[l] = cx; return { s, cx, l }; });
-  const top = lanes.length * ROW + 10, H = top + 40;
-  let h = `<div class="axis" style="top:${top}px"></div>`;
-  for (let y = min; y <= max; y++) if (y % 5 === 0) h += `<div class="tick${y%10===0?" dec":""}" style="left:${x(y)}px;top:${top+16}px">${y}</div>`;
+  const up = [], dn = [];
+  const placed = sorted.map(s => { const cx = x(s.year);
+    let lu = 0; while ((up[lu] ?? -1e9) > cx - CW - 6) lu++;
+    let ld = 0; while ((dn[ld] ?? -1e9) > cx - CW - 6) ld++;
+    if (lu <= ld) { up[lu] = cx; return { s, cx, l: lu, side: 1 }; } dn[ld] = cx; return { s, cx, l: ld, side: -1 }; });
+  const axis = up.length * ROW + 14, H = axis + 8 + Math.max(dn.length * ROW + 6, 30);
+  let h = `<div class="axis" style="top:${axis}px"></div>`;
+  for (let y = min; y <= max; y++) if (y % 5 === 0) h += `<div class="tick${y%10===0?" dec":""}" style="left:${x(y)}px;top:${axis+10}px">${y}</div>`;
   const idx = new Map(songs.map((s,i)=>[s,i]));
-  h += placed.map(({s,cx,l}) => { const ty = top - (l+1)*ROW; const c = COLORS[idx.get(s) % COLORS.length];
-    return `<div class="stem" style="left:${cx}px;top:${ty+36}px;height:${top-ty-36}px"></div><div class="chip" style="left:${cx}px;top:${ty}px;background:${c}" title="${esc(s.artist)} – ${esc(s.title)} (${s.year})"><b>${s.year}</b>${esc(s.artist)} – ${esc(s.title)}</div>`; }).join("");
+  h += placed.map(({s,cx,l,side}) => {
+    const c = COLORS[idx.get(s) % COLORS.length];
+    const ty = side>0 ? axis - (l+1)*ROW : axis + 34 + l*ROW;
+    const st = side>0 ? `top:${ty+36}px;height:${axis-ty-36}px` : `top:${axis+6}px;height:${ty-axis-6}px`;
+    return `<div class="stem" style="left:${cx}px;${st}"></div><div class="chip" style="left:${cx}px;top:${ty}px;background:${c}" title="${esc(s.artist)} – ${esc(s.title)} (${s.year})"><b>${s.year}</b>${esc(s.artist)} – ${esc(s.title)}</div>`; }).join("");
   $("tl").style.width = W + "px"; $("tl").style.height = H + "px"; $("tl").innerHTML = h;
 }
 function render(){

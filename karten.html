@@ -40,13 +40,14 @@ body{margin:0;font-family:Rubik,sans-serif;background:#ddd;-webkit-print-color-a
   <button id="print">Drucken</button>
   <span>Beidseitig drucken, „an der langen Kante wenden“, Skalierung 100 %. Danach an den gestrichelten Linien schneiden.</span>
   <button class="sec" id="all">Alle</button>
+  <button class="sec" id="none">Keine</button>
   <button class="sec" id="fresh">Nur neue</button>
   <span id="info"></span>
-  <a href="admin.html">zurück zur Verwaltung</a>
+  <a href="verpackung.pdf" target="_blank" rel="noopener">Verpackung (PDF)</a> <a href="admin.html">zurück zur Verwaltung</a>
 </div>
 <div class="pick" id="pick"></div>
 <div id="out"></div>
-<script src="qrcode.js?v=7"></script>
+<script src="qrcode.js?v=12"></script>
 <script>
 {
 const COLORS = ["#ff3d8b","#8a4dff","#12a594","#f26b1d","#c2338f","#3b6fff","#43a047"];
@@ -79,6 +80,7 @@ function pickList(){
 }
 $("pick").addEventListener("change", e => { const id = e.target.dataset.id; if (!id) return; e.target.checked ? sel.add(id) : sel.delete(id); build(); });
 $("all").onclick = () => { sel = new Set(songs.map(s => s.id)); pickList(); build(); };
+$("none").onclick = () => { sel = new Set(); pickList(); build(); };
 $("fresh").onclick = () => { const done = new Set(store.get()); sel = new Set(songs.filter(s => !done.has(s.id)).map(s => s.id)); pickList(); build(); };
 $("print").onclick = () => { window.print(); const done = new Set(store.get()); sel.forEach(id => done.add(id)); store.set([...done]); pickList(); };
 // immer die aktuelle Liste direkt aus GitHub (ohne Wartezeit nach dem Speichern), sonst von der Seite

@@ -70,7 +70,7 @@ async function load(){
   } catch (e) {
     const r = await fetch("songs.json?t=" + Date.now()); songs = await r.json(); sha = null;
   }
-  open = -1; render(); setDirty(false);
+  open = -1; render(); setDirty(false); status("");
 }
 function setDirty(v){ dirty = v; $("save").disabled = !v; $("savebar").classList.toggle("dirty", v); if (v) status("Ungespeicherte Änderungen"); }
 function render(){ renderStats(); renderList(); }

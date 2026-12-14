@@ -4,6 +4,8 @@ const $ = s => document.getElementById(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = { get(k){try{return localStorage.getItem(k)||""}catch{return ""}}, set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}} };
 let songs = [], sha = null, dirty = false;
+// anonyme GitHub-Adresse für Commits, damit keine private E-Mail im öffentlichen Repo landet
+const ANON = { name: "MightyB79", email: "245556126+MightyB79@users.noreply.github.com" };
 
 const ytId = s => { s = (s||"").trim(); if (/^[\w-]{11}$/.test(s)) return s;
   const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : null; };
@@ -170,7 +172,7 @@ async function save(){
   status("Speichere …");
   try {
     const r = await fetch(API, { method:"PUT", headers:{...hdr(),"Content-Type":"application/json"},
-      body: JSON.stringify({ message:"Songliste aktualisiert", content:b64(body), ...(sha?{sha}:{}) }) });
+      body: JSON.stringify({ message:"Songliste aktualisiert", content:b64(body), ...(sha?{sha}:{}), author: ANON, committer: ANON }) });
     const j = await r.json();
     if (!r.ok) throw new Error(r.status===401?"Der Schlüssel ist ungültig oder abgelaufen.":r.status===409?"Die Liste wurde inzwischen woanders geändert. Bitte Seite neu laden.":r.status===403||r.status===404?"Der Schlüssel hat keine Schreibrechte für das Repo.":(j.message||r.status));
     sha = j.content.sha; songs = clean; open=-1; render(); setDirty(false);

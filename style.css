@@ -72,7 +72,7 @@ input{font:16px Rubik,sans-serif;padding:10px 12px;border-radius:12px;border:2px
 footer{color:var(--soft);font-size:13px;padding:0 max(5vw,16px) 32px;max-width:1240px;margin:auto}
 .listen{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;
   background:repeating-conic-gradient(from 0deg at 50% 45%,#ff3d8b22 0 10deg,#0000 10deg 20deg,#ffd23f1a 20deg 30deg,#0000 30deg 40deg),var(--bg)}
-.listen.on{display:flex}.listen .disc{max-width:min(65vw,320px)}
+.listen.on{display:flex}.listen{justify-content:safe center;overflow-y:auto;gap:clamp(10px,2.2vh,20px)}.listen>*{flex-shrink:0}.listen .disc{max-width:min(65vw,320px,34vh);width:min(65vw,320px,34vh)}
 .listen h2{font:400 clamp(32px,8vw,52px)/1.05 Shrikhand,serif;color:var(--sun);margin:0;text-shadow:3px 3px 0 var(--orange),6px 6px 0 var(--pink)}
 .listen .reveal{min-height:3.2em;font-size:18px}
 .listen .reveal b{font:400 24px Shrikhand,serif;color:var(--orange)}

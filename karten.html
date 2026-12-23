@@ -13,19 +13,19 @@ body{margin:0;font-family:Rubik,sans-serif;background:#ddd;-webkit-print-color-a
 .tools{padding:16px;background:#1d0b33;color:#fff4e6;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .tools button{font:500 16px Rubik;padding:10px 18px;border-radius:999px;border:0;background:#ff3d8b;color:#fff;cursor:pointer}
 .tools a{color:#ff9ab8}
-.sheet{width:210mm;height:297mm;margin:10mm auto;background:#fff;position:relative;display:grid;grid-template-columns:repeat(3,62mm);grid-auto-rows:62mm;justify-content:center;align-content:center;page-break-after:always;break-after:page}
+.sheet{width:210mm;height:297mm;margin:10mm auto;background:#fff;position:relative;display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;justify-content:center;align-content:center;page-break-after:always;break-after:page}
 .c{position:relative;overflow:hidden;outline:.2mm dashed #bbb}
-.front{background:repeating-conic-gradient(from 0deg at 50% 52%,#ff3d8b 0 10deg,#1d0b33 10deg 20deg,#ffd23f 20deg 30deg,#1d0b33 30deg 40deg,#19c3b1 40deg 50deg,#1d0b33 50deg 60deg);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3mm 0 2.5mm}
-.front .ring{position:absolute;left:50%;top:52%;width:46mm;height:46mm;transform:translate(-50%,-50%);border-radius:50%;
+.front{background:repeating-conic-gradient(from 0deg at 50% 50%,#ff3d8b 0 10deg,#1d0b33 10deg 20deg,#ffd23f 20deg 30deg,#1d0b33 30deg 40deg,#19c3b1 40deg 50deg,#1d0b33 50deg 60deg);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6mm 0 6mm}
+.front .ring{position:absolute;left:50%;top:50%;width:52mm;height:52mm;transform:translate(-50%,-50%);border-radius:50%;
   background:repeating-linear-gradient(90deg,#0000 0 2mm,#1d0b33 2mm 2.4mm),repeating-linear-gradient(0deg,#0000 0 2mm,#1d0b33 2mm 2.4mm),conic-gradient(#c9c3d8,#fff,#8a7fa8,#ffd23f,#d6d0e6,#ff3d8b,#bfb6d6,#19c3b1,#fff,#8a4dff,#c9c3d8);box-shadow:0 0 0 1mm #1d0b33}
-.front h4{position:relative;margin:0;padding:.6mm 3mm;border-radius:99mm;background:#1d0b33;font:400 10.5pt Shrikhand,serif;color:#ffd23f;text-shadow:.5mm .5mm 0 #ff3d8b}
-.front .qr{position:relative;width:31mm;height:31mm;background:#fff;border-radius:2mm;padding:1.5mm;box-shadow:0 0 0 .8mm #1d0b33}
+.front h4{position:relative;margin:0;padding:.8mm 4mm;border-radius:99mm;background:#1d0b33;font:400 13pt Shrikhand,serif;color:#ffd23f;text-shadow:.5mm .5mm 0 #ff3d8b}
+.front .qr{position:relative;width:34mm;height:34mm;background:#fff;border-radius:2mm;padding:1.5mm;box-shadow:0 0 0 .8mm #1d0b33}
 .front .qr svg{width:100%;height:100%;display:block}
-.front small{position:relative;font:400 7.5pt Monoton,cursive;color:#19c3b1;background:#1d0b33;padding:.4mm 2.5mm;border-radius:99mm;letter-spacing:.05em}
-.back{color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:7mm 4mm 13mm}
-.back::after{content:"";position:absolute;left:-10%;right:-10%;bottom:2mm;height:9mm;background:linear-gradient(#ffd23f 0 33%,#ff8a1e 33% 66%,#ff3d8b 66%);transform:rotate(-6deg)}
-.back .y{font:400 36pt/1 Shrikhand,serif;text-shadow:.8mm .8mm 0 #ffd23f,1.6mm 1.6mm 0 #1d0b33}
-.back .t{position:relative;z-index:1;font-size:12pt;line-height:1.2;font-weight:700}
+.front small{position:relative;font:400 9pt Monoton,cursive;color:#19c3b1;background:#1d0b33;padding:.4mm 2.5mm;border-radius:99mm;letter-spacing:.05em}
+.back{color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:12mm 4mm 22mm}
+.back::after{content:"";position:absolute;left:-10%;right:-10%;bottom:5mm;height:12mm;background:linear-gradient(#ffd23f 0 33%,#ff8a1e 33% 66%,#ff3d8b 66%);transform:rotate(-6deg)}
+.back .y{font:400 44pt/1 Shrikhand,serif;text-shadow:.8mm .8mm 0 #ffd23f,1.6mm 1.6mm 0 #1d0b33}
+.back .t{position:relative;z-index:1;font-size:13pt;line-height:1.2;font-weight:700}
 .empty{outline:0}
 .pick{padding:12px 16px;background:#2b1150;color:#fff4e6;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
 .pick label{display:flex;gap:6px;align-items:center;min-height:32px}
@@ -61,8 +61,8 @@ let songs = [], sel = new Set();
 function build(){
   const list = songs.filter(s => sel.has(s.id));
   let html = "";
-  for (let p = 0; p < list.length; p += 12) {
-    const b = list.slice(p, p + 12);
+  for (let p = 0; p < list.length; p += 9) {
+    const b = list.slice(p, p + 9);
     html += `<section class="sheet">` + b.map(s => `<div class="c front"><div class="ring"></div><h4>Hitstrahl</h4><div class="qr">${qr(base + "#" + s.id)}</div><small>Susu Edition</small></div>`).join("") + `</section>`;
     const cells = [];
     for (let r = 0; r < Math.ceil(b.length / 3); r++) for (let c = 2; c >= 0; c--) {
@@ -72,7 +72,7 @@ function build(){
     html += `<section class="sheet">${cells.join("")}</section>`;
   }
   $("out").innerHTML = html || `<p style="padding:24px">Keine Karten ausgewählt.</p>`;
-  $("info").textContent = `${list.length} von ${songs.length} Karten · ${Math.ceil(list.length/12)*2} Seiten`;
+  $("info").textContent = `${list.length} von ${songs.length} Karten · ${Math.ceil(list.length/9)*2} Seiten`;
 }
 function pickList(){
   const done = new Set(store.get());

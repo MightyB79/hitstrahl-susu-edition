@@ -14,9 +14,9 @@ body{margin:0;font-family:Rubik,sans-serif;background:#ddd;-webkit-print-color-a
 .tools button{font:500 16px Rubik;padding:10px 18px;border-radius:999px;border:0;background:#ff3d8b;color:#fff;cursor:pointer}
 .tools a{color:#ff9ab8}.tools a.pdf{color:#1d0b33;background:#ffd23f;padding:10px 18px;border-radius:999px;font-weight:700;text-decoration:none}.pdfdate{font-size:13px;opacity:.8}
 .sheet{width:210mm;height:297mm;margin:10mm auto;background:#fff;position:relative;display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;justify-content:center;align-content:center;page-break-after:always;break-after:page}
-.c{position:relative;overflow:hidden;outline:.2mm dashed #bbb}
-.front{background:#1d0b33 url(karten-front.jpg) center/100% 100% no-repeat;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6mm 0 6mm}
-.front .ring{display:none}
+.c{position:relative;overflow:hidden;outline:.2mm dashed #bbb;outline-offset:-.2mm}
+.front{background:#1d0b33;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6mm 0 6mm}
+.front .bg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .front h4{position:relative;margin:0;padding:.8mm 4mm;border-radius:99mm;background:#1d0b33;font:400 13pt Shrikhand,serif;color:#ffd23f;text-shadow:.5mm .5mm 0 #ff3d8b}
 .front .qr{position:relative;width:34mm;height:34mm;background:#fff;border-radius:2mm;padding:1.5mm;box-shadow:0 0 0 .8mm #1d0b33}
 .front .qr svg{width:100%;height:100%;display:block}
@@ -31,7 +31,7 @@ body{margin:0;font-family:Rubik,sans-serif;background:#ddd;-webkit-print-color-a
 .pick input{width:18px;height:18px}
 .tools button.sec{background:transparent;border:2px solid #ffd23f}
 .new{color:#ffd23f;font-weight:700}
-@media print{html,body{background:#fff;margin:0}.tools,.pick{display:none}.sheet{width:100%;height:auto;min-height:0;margin:0;padding:0;align-content:start;break-inside:avoid;page-break-inside:avoid}.sheet:last-child{break-after:auto;page-break-after:auto}}
+@media print{html,body{background:#fff;margin:0}.tools,.pick{display:none}.sheet{width:100%;height:auto;min-height:0;margin:0;padding:16.5mm 0 0;align-content:start;break-inside:avoid;page-break-inside:avoid}.sheet:last-child{break-after:auto;page-break-after:auto}}
 </style>
 </head>
 <body>
@@ -63,7 +63,7 @@ function build(){
   let html = "";
   for (let p = 0; p < list.length; p += 9) {
     const b = list.slice(p, p + 9);
-    html += `<section class="sheet">` + b.map(s => `<div class="c front"><div class="ring"></div><h4>Hitstrahl</h4><div class="qr">${qr(base + "#" + s.id)}</div><small>Susu Edition</small></div>`).join("") + `</section>`;
+    html += `<section class="sheet">` + b.map(s => `<div class="c front"><img class="bg" src="karten-front.jpg" alt=""><h4>Hitstrahl</h4><div class="qr">${qr(base + "#" + s.id)}</div><small>Susu Edition</small></div>`).join("") + `</section>`;
     const cells = [];
     for (let r = 0; r < Math.ceil(b.length / 3); r++) for (let c = 2; c >= 0; c--) {
       const s = b[r * 3 + c];

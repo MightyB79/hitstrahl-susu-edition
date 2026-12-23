@@ -32,13 +32,13 @@ body{margin:0;font-family:Rubik,sans-serif;background:#ddd;-webkit-print-color-a
 .pick input{width:18px;height:18px}
 .tools button.sec{background:transparent;border:2px solid #ffd23f}
 .new{color:#ffd23f;font-weight:700}
-@media print{body{background:#fff}.tools,.pick{display:none}.sheet{margin:0}}
+@media print{html,body{background:#fff;margin:0}.tools,.pick{display:none}.sheet{width:100%;height:auto;min-height:0;margin:0;padding:0;align-content:start;break-inside:avoid;page-break-inside:avoid}.sheet:last-child{break-after:auto;page-break-after:auto}}
 </style>
 </head>
 <body>
 <div class="tools">
   <button id="print">Drucken</button>
-  <span>Beidseitig drucken, „an der langen Kante wenden“, Skalierung 100 %. Danach an den gestrichelten Linien schneiden.</span>
+  <span>Beidseitig drucken, „an der langen Kante wenden“, Skalierung 100 %, Seiten „Alle“. Danach an den gestrichelten Linien schneiden.</span>
   <button class="sec" id="all">Alle</button>
   <button class="sec" id="none">Keine</button>
   <button class="sec" id="fresh">Nur neue</button>

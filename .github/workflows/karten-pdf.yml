@@ -1,0 +1,47 @@
+name: Karten-PDF erzeugen
+
+# Erzeugt karten.pdf (alle Karten, Vorder- und Rückseiten) neu,
+# sobald sich die Songliste oder das Kartendesign ändert.
+on:
+  push:
+    branches: [main]
+    paths: [songs.json, karten.html, qrcode.js]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: karten-pdf
+  cancel-in-progress: true
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Seite lokal bereitstellen und als PDF drucken
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          google-chrome --headless=new --no-sandbox --disable-gpu \
+            --virtual-time-budget=20000 --no-pdf-header-footer \
+            --print-to-pdf="$RUNNER_TEMP/karten.pdf" "http://localhost:8765/karten.html?pdf=1"
+          test -s "$RUNNER_TEMP/karten.pdf"
+          cp "$RUNNER_TEMP/karten.pdf" karten.pdf
+
+      - name: PDF ins Repo legen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add karten.pdf
+          if git diff --cached --quiet; then echo "PDF unverändert"; exit 0; fi
+          git commit -m "Karten-PDF aktualisiert"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && break; sleep 5; done
+
+      - name: Webseite neu veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

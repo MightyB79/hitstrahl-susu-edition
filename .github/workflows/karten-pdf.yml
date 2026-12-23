@@ -5,7 +5,7 @@ name: Karten-PDF erzeugen
 on:
   push:
     branches: [main]
-    paths: [songs.json, karten.html, qrcode.js]
+    paths: [songs.json, karten.html, karten-front.jpg, qrcode.js]
   workflow_dispatch:
 
 permissions:

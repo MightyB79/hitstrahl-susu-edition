@@ -53,6 +53,18 @@
 .mode{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .mode button.sel{background:var(--sun);color:var(--bg)}
 @media(max-width:640px){.tv{grid-template-columns:1fr}.panel{flex-direction:row;justify-content:center;flex-wrap:wrap;padding:10px}.grille,.lbl{display:none}}
+/* Vollbild: echt (Desktop, iPad) oder nachgebaut (iPhone kann kein Element-Vollbild) */
+.screen:fullscreen,.screen:-webkit-full-screen{border-radius:0;aspect-ratio:auto}
+.screen:fullscreen iframe,.screen:-webkit-full-screen iframe,body.tvfull .screen iframe{left:0;width:100%}
+body.tvfull{overflow:hidden}
+body.tvfull .screen{position:fixed;inset:0;z-index:50;width:100vw;height:100dvh;aspect-ratio:auto;border-radius:0}
+.xfull{display:none;position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:6;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:0;background:#000a;color:#fff;font:700 22px Rubik,sans-serif;cursor:pointer}
+body.tvfull .xfull{display:block}
+.rot{display:none;position:absolute;bottom:12px;left:0;right:0;z-index:6;text-align:center;color:#fffc;font-size:13px;pointer-events:none}
+@media(orientation:portrait){body.tvfull .rot{display:block}}
+.atv{margin-top:22px;background:var(--panel);border-radius:22px;padding:14px 18px;border:2px solid var(--line)}
+.atv summary{font:400 20px Shrikhand,serif;color:var(--teal);cursor:pointer}
+.atv ol{margin:8px 0 0;padding-left:22px;line-height:1.5}.atv .main{margin-top:10px}
 @media(prefers-reduced-motion:reduce){.snow.on{animation:none}.lower{transition:none}}
 </style>
 </head>
@@ -67,6 +79,7 @@
       <div class="glass"></div>
       <div class="bug">STV</div>
       <div class="lower" id="lower"><span class="a" id="la"></span><span class="t" id="lt"></span><span class="y" id="ly"></span></div>
+      <button class="xfull" id="xfull" aria-label="Vollbild beenden">✕</button><div class="rot">Handy quer drehen für mehr Bild</div>
       <div class="off" id="off"><b>STV</b><button class="main" id="power">Einschalten</button><span class="hint">Vor manchen Videos kann YouTube kurz Werbung zeigen.</span></div>
     </div></div>
     <div class="panel">
@@ -78,6 +91,18 @@
     </div>
   </div>
   <div class="feet"><i></i><i></i></div>
+
+  <details class="atv" id="atv">
+    <summary>Auf dem Apple TV schauen</summary>
+    <p><b>Am besten mit der YouTube-App:</b> Der Knopf öffnet alle Videos als Playlist in der YouTube-App auf dem Handy, in der Reihenfolge vom Programm unten.</p>
+    <ol>
+      <li>Auf dem Apple TV die YouTube-App öffnen. Handy und Apple TV müssen im selben WLAN sein.</li>
+      <li>Hier auf „Playlist in YouTube öffnen“ tippen.</li>
+      <li>In der YouTube-App oben auf das Übertragen-Symbol (Bildschirm mit Funkwellen) tippen und das Apple TV wählen. Dann laufen die Videos nacheinander auf dem Fernseher.</li>
+    </ol>
+    <button class="main" id="ytlist">Playlist in YouTube öffnen</button>
+    <p class="hint">Alternativ: STV hier einschalten und im Kontrollzentrum „Bildschirmsynchronisierung“ wählen. Dann erscheint die ganze Seite mit Fernseher auf dem Apple TV.</p>
+  </details>
 
   <details class="prog" id="prog">
     <summary>Programm</summary>
@@ -135,7 +160,26 @@ $("power").addEventListener("click", ()=>{ if (!ready || !list.length) return; o
 $("knext").addEventListener("click", ()=> on && play(pos + 1));
 $("kprev").addEventListener("click", ()=> on && play(pos - 1));
 $("kplay").addEventListener("click", ()=>{ if (!on) return; const st = yt.getPlayerState(); st === YT.PlayerState.PLAYING ? yt.pauseVideo() : yt.playVideo(); });
-$("kfull").addEventListener("click", ()=>{ const el = $("screen"); (document.fullscreenElement ? document.exitFullscreen() : (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el))?.catch?.(()=>{}); });
+// Vollbild: echtes Vollbild, wo es geht; sonst (iPhone) Bildschirm füllend nachbauen
+const fakeFull = v => { document.body.classList.toggle("tvfull", v); };
+$("kfull").addEventListener("click", ()=>{
+  const el = $("screen");
+  if (document.body.classList.contains("tvfull")) return fakeFull(false);
+  if (document.fullscreenElement || document.webkitFullscreenElement) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) return fakeFull(true);
+  try { const r = req.call(el); if (r && r.catch) r.catch(()=>fakeFull(true)); } catch { fakeFull(true); }
+});
+$("xfull").addEventListener("click", ()=>fakeFull(false));
+document.addEventListener("keydown", e=>{ if (e.key==="Escape") fakeFull(false); });
+// Playlist für die YouTube-App (max. 50 Videos pro Link)
+$("ytlist").addEventListener("click", ()=>{
+  const from = on ? pos : 0, ids = [];
+  for (let k = 0; k < list.length && ids.length < 50; k++) ids.push(list[(from + k) % list.length].yt[0]);
+  if (!ids.length) return;
+  if (on && yt) try { yt.pauseVideo(); } catch {}
+  location.href = "https://www.youtube.com/watch_videos?video_ids=" + ids.join(",");
+});
 $("plist").addEventListener("click", e=>{ const b = e.target.closest("[data-i]"); if (!b) return; if (!on){ on = true; $("off").classList.add("gone"); } play(+b.dataset.i); });
 $("mShuffle").addEventListener("click", ()=>{ mode="shuffle"; arrange(list[pos]?.id); });
 $("mYear").addEventListener("click", ()=>{ mode="year"; arrange(list[pos]?.id); });
